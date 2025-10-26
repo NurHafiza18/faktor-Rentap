@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Minda Interaktif - Penentangan Rentap</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .toggle-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .toggle-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .mind-map-container {
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+
+        .branches-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .branch {
+            position: relative;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.4s ease;
+            opacity: 0;
+            animation: slideUp 0.6s ease forwards;
+        }
+
+        .branch:nth-child(1) { 
+            animation-delay: 0.2s;
+            border-left: 5px solid #4ecdc4;
+        }
+        .branch:nth-child(2) { 
+            animation-delay: 0.4s;
+            border-left: 5px solid #f7b731;
+        }
+        .branch:nth-child(3) { 
+            animation-delay: 0.6s;
+            border-left: 5px solid #5f27cd;
+        }
+        .branch:nth-child(4) { 
+            animation-delay: 0.8s;
+            border-left: 5px solid #ff6348;
+        }
+
+        .branch:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .branch-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0;
+        }
+
+        .branch-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: white;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .branch:nth-child(1) .branch-icon { background: linear-gradient(135deg, #4ecdc4 0%, #44a89f 100%); }
+        .branch:nth-child(2) .branch-icon { background: linear-gradient(135deg, #f7b731 0%, #e0a019 100%); }
+        .branch:nth-child(3) .branch-icon { background: linear-gradient(135deg, #5f27cd 0%, #4a1fa8 100%); }
+        .branch:nth-child(4) .branch-icon { background: linear-gradient(135deg, #ff6348 0%, #e84c3a 100%); }
+
+        .branch-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #2c3e50;
+            line-height: 1.3;
+        }
+
+        .branch-content {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.05em;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .branch-content p {
+            margin-bottom: 12px;
+        }
+
+        .branch-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .branch.show .branch-content {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .table-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeIn 1s ease;
+            animation-delay: 1s;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+
+        .table-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.6em;
+            text-align: center;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: slideRight 0.6s ease forwards;
+        }
+
+        .timeline-item:nth-child(1) { animation-delay: 1.2s; }
+        .timeline-item:nth-child(2) { animation-delay: 1.3s; }
+        .timeline-item:nth-child(3) { animation-delay: 1.4s; }
+        .timeline-item:nth-child(4) { animation-delay: 1.5s; }
+        .timeline-item:nth-child(5) { animation-delay: 1.6s; }
+        .timeline-item:nth-child(6) { animation-delay: 1.7s; }
+        .timeline-item:nth-child(7) { animation-delay: 1.8s; }
+
+        .timeline-year {
+            background: linear-gradient(135deg, #5f27cd 0%, #4a1fa8 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+            margin-right: 20px;
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border-left: 4px solid #5f27cd;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            }
+            50% {
+                box-shadow: 0 15px 60px rgba(255,107,107,0.6);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideRight {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 968px) {
+            .branches-container {
+                grid-template-columns: 1fr;
+            }
+
+            .central-node {
+                width: 220px;
+                height: 220px;
+                font-size: 1.2em;
+            }
+
+            .timeline-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .timeline-year {
+                margin-bottom: 10px;
+            }
+        }
+
+        .legend {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            font-size: 0.95em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Faktor-Faktor Penentangan Rentap terhadap Pemerintahan Brooke</h1>
+        <button class="toggle-btn" onclick="toggleAll()">👁️ Lihat Semua</button>
+    </div>
+
+    <div class="mind-map-container">
+        <div class="branches-container">
+            <div class="branch" onclick="toggleBranch(this)">
+                <div class="branch-header">
+                    <div class="branch-icon">⚔️</div>
+                    <div class="branch-title">Tuduhan Lanun terhadap Masyarakat Iban</div>
+                </div>
+                <div class="branch-content">
+                    <img src="https://i.postimg.cc/52YQWZQD/c26768ee-3291-4601-a05d-cc4c6e96efdc.png" alt="Tuduhan Lanun" class="branch-image">
+                    <p><strong>Punca:</strong> James Brooke melabelkan orang Iban Sungai Skrang sebagai lanun tanpa bukti kukuh.</p>
+                    <p><strong>Tindakan Brooke:</strong> Menyerang dan memusnahkan perkampungan Iban di sepanjang Sungai Skrang.</p>
+                    <p><strong>Kesan:</strong> Menimbulkan kemarahan mendalam dalam kalangan masyarakat Iban, khususnya Rentap yang menganggap ini penghinaan terhadap maruah dan kehormatan kaum mereka.</p>
+                    <p><strong>Respons:</strong> Rentap bangkit melancarkan penentangan bersenjata untuk mempertahankan kehormatan Iban.</p>
+                </div>
+            </div>
+
+            <div class="branch" onclick="toggleBranch(this)">
+                <div class="branch-header">
+                    <div class="branch-icon">🛡️</div>
+                    <div class="branch-title">Gangguan terhadap Adat Resam dan Kepercayaan</div>
+                </div>
+                <div class="branch-content">
+                    <img src="https://i.postimg.cc/DzzvKGMR/b624a070-69f7-472e-96e8-83b07a3df3d2.png" alt="Gangguan Adat" class="branch-image">
+                    <p><strong>Isu Utama:</strong> Kerajaan Brooke campur tangan dalam sistem adat dan kepercayaan tradisional masyarakat Iban.</p>
+                    <p><strong>Tindakan Kritikal:</strong> Brooke melarang amalan mengayau (pemburuan kepala) yang merupakan tradisi turun-temurun dan sebahagian daripada kepercayaan rohani Iban.</p>
+                    <p><strong>Perspektif Iban:</strong> Larangan ini dianggap sebagai serangan langsung terhadap identiti budaya dan sistem nilai mereka.</p>
+                    <p><strong>Implikasi:</strong> Mencetuskan kemarahan Rentap dan pengikutnya kerana dilihat sebagai cabaran terhadap maruah dan jati diri bangsa Iban.</p>
+                </div>
+            </div>
+
+            <div class="branch" onclick="toggleBranch(this)">
+                <div class="branch-header">
+                    <div class="branch-icon">🏰</div>
+                    <div class="branch-title">Pembinaan Kubu-Kubu Pertahanan Strategik</div>
+                </div>
+                <div class="branch-content">
+                    <img src="https://i.postimg.cc/VLz2T8pw/285bc7fc-fbad-4657-b7a8-fa6c6d0f6bb0.png" alt="Pembinaan Kubu" class="branch-image">
+                    <p><strong>Strategi Brooke:</strong> Membina rangkaian kubu pertahanan di seluruh wilayah untuk mengukuhkan kawalan dan kuasa pemerintahan.</p>
+                    <p><strong>Pandangan Masyarakat Iban:</strong> Pembinaan kubu-kubu ini dianggap sebagai pencerobohan dan pendudukan terhadap tanah air mereka.</p>
+                    <p><strong>Kawasan Kritikal:</strong> Pembinaan kubu di sekitar Sungai Skrang, yang merupakan kubu kuat Rentap, menimbulkan ancaman langsung.</p>
+                    <p><strong>Reaksi:</strong> Rentap memimpin penentangan untuk menghalang pencabulan hak dan kebebasan masyarakat Iban serta mempertahankan kedaulatan wilayah mereka.</p>
+                </div>
+            </div>
+
+            <div class="branch" onclick="toggleBranch(this)">
+                <div class="branch-header">
+                    <div class="branch-icon">🌍</div>
+                    <div class="branch-title">Dasar Peluasan Kuasa Brooke</div>
+                </div>
+                <div class="branch-content">
+                    <img src="https://i.postimg.cc/Qd2b2gCm/Generated-Image-October-25-2025-10-07PM.png" alt="Peluasan Kuasa" class="branch-image">
+                    <p><strong>Agenda Brooke:</strong> Selepas mengukuhkan kedudukan di Bahagian Pertama Sarawak, Brooke merancang peluasan kuasa ke kawasan Iban.</p>
+                    <p><strong>Taktik Diplomasi:</strong> Meyakinkan Syarikat Hindia Timur Inggeris (SHTI) tentang wujudnya ancaman pelanunan di perairan Brunei untuk mendapat sokongan ketenteraan.</p>
+                    <p><strong>Serangan Ketenteraan:</strong> Dengan bantuan kapal perang H.M.S Dido dan tentera British pimpinan Kapten Henry Keppel, Brooke menyerang kawasan Sungai Padeh, Layar, Rimas dan Paku.</p>
+                    <p><strong>Akibat:</strong> Kubu-kubu Iban dimusnahkan, mencetuskan konflik terbuka antara Brooke dan pemimpin tempatan.</p>
+                    <p><strong>Simbol Perjuangan:</strong> Penentangan Rentap menjadi lambang perjuangan pembebasan masyarakat Iban menentang imperialisme di Sarawak.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <h2>📅 Kubu Pertahanan yang Didirikan oleh Brooke</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-year">1850</div>
+                    <div class="timeline-content">Kubu Kuala Sungai Skrang</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">1851</div>
+                    <div class="timeline-content">Kubu di Kanowit</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">1852</div>
+                    <div class="timeline-content">Kubu di Lingga</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">1856</div>
+                    <div class="timeline-content">Kubu di Sarikei</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">1858</div>
+                    <div class="timeline-content">Fort Lily di Betong</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">1865</div>
+                    <div class="timeline-content">Fort Charles di Bakung</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-year">1868</div>
+                    <div class="timeline-content">Kubu di Lubuk Antu dan Bintulu</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            💡 Petua: Klik pada mana-mana cabang untuk lihat/tutup maklumat terperinci
+        </div>
+    </div>
+
+    <script>
+        function toggleBranch(element) {
+            // Cek jika branch sudah dibuka
+            const isOpen = element.classList.contains('show');
+            
+            // Tutup semua branch
+            const allBranches = document.querySelectorAll('.branch');
+            allBranches.forEach(function(branch) {
+                branch.classList.remove('show');
+            });
+            
+            // Jika branch belum dibuka sebelum ini, buka ia
+            if (!isOpen) {
+                element.classList.add('show');
+            }
+        }
+
+        function toggleAll() {
+            const allBranches = document.querySelectorAll('.branch');
+            const btn = document.querySelector('.toggle-btn');
+            
+            // Cek jika semua branch sudah dibuka
+            const allOpen = Array.from(allBranches).every(branch => branch.classList.contains('show'));
+            
+            if (allOpen) {
+                // Tutup semua
+                allBranches.forEach(function(branch) {
+                    branch.classList.remove('show');
+                });
+                btn.textContent = '👁️ Lihat Semua';
+            } else {
+                // Buka semua
+                allBranches.forEach(function(branch) {
+                    branch.classList.add('show');
+                });
+                btn.textContent = '✖️ Tutup Semua';
+            }
+        }
+    </script>
+</body>
+</html>
